@@ -148,6 +148,24 @@ export async function pollJobsService(agentId) {
   return jobs.map((j) => ({ ...j, status: "sent", sentAt }));
 }
 
+// agent_jobs.output/error_output are MEDIUMTEXT (16 MiB), and both go out in
+// one UPDATE packet, which MariaDB caps at max_allowed_packet (16 MiB) - so the
+// two caps together stay below that.
+export const JOB_OUTPUT_MAX_BYTES = 10 * 1024 * 1024;
+const JOB_ERROR_OUTPUT_MAX_BYTES = 1024 * 1024;
+
+export function truncateToBytes(text, maxBytes) {
+  if (text == null) return text;
+  const totalBytes = Buffer.byteLength(text, "utf8");
+  if (totalBytes <= maxBytes) return text;
+
+  const note = `\n\n[... izlaz skraćen: sačuvano prvih ${maxBytes} od ${totalBytes} bajtova]`;
+  const keepBytes = maxBytes - Buffer.byteLength(note, "utf8");
+  // A cut in the middle of a multi-byte character decodes to U+FFFD - drop it.
+  const kept = Buffer.from(text, "utf8").subarray(0, keepBytes).toString("utf8").replace(/�+$/, "");
+  return kept + note;
+}
+
 export async function submitJobResultService(agentId, jobId, dto) {
   const job = await findJobById(jobId);
   if (!job || job.agentId !== agentId) {
@@ -167,8 +185,8 @@ export async function submitJobResultService(agentId, jobId, dto) {
   const affected = await completeJob(jobId, {
     status,
     exitCode: dto.exitCode ?? null,
-    output: dto.output ?? null,
-    errorOutput: dto.errorOutput ?? null,
+    output: truncateToBytes(dto.output ?? null, JOB_OUTPUT_MAX_BYTES),
+    errorOutput: truncateToBytes(dto.errorOutput ?? null, JOB_ERROR_OUTPUT_MAX_BYTES),
     durationMs: dto.durationMs ?? null,
   });
 

@@ -35,6 +35,11 @@ export const createApp = () => {
   setupLogger(app);
   setupCors(app);
 
+  // Job results can carry multi-MB script output (e.g. a file listing); a 413
+  // here is unrecoverable - the agent doesn't retry, so the job would stay
+  // 'sent' forever. Must run BEFORE the global parser: body-parser skips a
+  // body that's already parsed. Oversized fields are truncated in the service.
+  app.use("/api/agents/jobs/:jobId/result", express.json({ limit: "50mb" }));
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/health", (_req, res) => res.status(200).send("ok"));
