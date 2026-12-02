@@ -10,6 +10,15 @@ export const PORT = Number(process.env.PORT ?? 5138);
 export const SSL_KEY = requireEnv("SSL_KEY");
 export const SSL_CERT = requireEnv("SSL_CERT");
 
+// Optional - a second certificate (e.g. Let's Encrypt fullchain) served only
+// to clients that ask for this hostname via SNI, for access from outside
+// without the mkcert root CA. The mkcert pair above stays the default, which
+// agents (connecting by IP, no SNI) depend on. All three or none - see
+// addPublicCertContext in config/ssl.js.
+export const SSL_PUBLIC_HOSTNAME = process.env.SSL_PUBLIC_HOSTNAME || "";
+export const SSL_PUBLIC_KEY = process.env.SSL_PUBLIC_KEY || "";
+export const SSL_PUBLIC_CERT = process.env.SSL_PUBLIC_CERT || "";
+
 export const DB_HOST = requireEnv("DB_HOST");
 export const DB_PORT = Number(process.env.DB_PORT ?? 3306);
 export const DB_USER = requireEnv("DB_USER");

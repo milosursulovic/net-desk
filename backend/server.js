@@ -1,6 +1,6 @@
 import https from "https";
 import { createApp } from "./app.js";
-import { getSslOptions } from "./config/ssl.js";
+import { getSslOptions, addPublicCertContext } from "./config/ssl.js";
 import { HOST, PORT } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { startPingLoop } from "./utils/pingService.js";
@@ -35,6 +35,7 @@ export const startServer = async () => {
   const app = createApp();
   const sslOptions = getSslOptions();
   const server = https.createServer(sslOptions, app);
+  addPublicCertContext(server);
 
   // Agents hold keep-alive HTTPS and WebSocket connections that never close on
   // their own, so server.close() alone never finishes. "connection" yields the

@@ -168,7 +168,8 @@ npm run dev
 | `JWT_SECRET`             | secret key for signing JWT tokens          |
 | `AGENT_ENROLL_TOKEN`     | shared secret token for enrolling the Netdesk Agent (`service/`) |
 | `AGENT_SIGNING_CERT_PATH`, `AGENT_SIGNING_KEY_PATH` | optional - PEM certificate/key for signing agent release packages (see `service/README.md`) |
-| `SSL_CERT`, `SSL_KEY`    | paths to the SSL certificate for HTTPS     |
+| `SSL_CERT`, `SSL_KEY`    | paths to the SSL certificate for HTTPS (mkcert; the default certificate - agents connect by IP without SNI and rely on it) |
+| `SSL_PUBLIC_HOSTNAME`, `SSL_PUBLIC_KEY`, `SSL_PUBLIC_CERT` | optional - hostname (e.g. `netdesk.zcbor.org.rs`) plus key/fullchain paths of a second certificate (e.g. Let's Encrypt), served only to clients that request that hostname via SNI. Set all three or none; a partial/broken setup logs a warning and the server keeps running with the default certificate. Restart the service after renewing it |
 | `CORS_ALLOWED_ORIGINS`   | allowed origins, comma-separated           |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | optional - generated with `npx web-push generate-vapid-keys`; push notifications are disabled if not set |
 
