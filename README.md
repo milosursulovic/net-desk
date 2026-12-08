@@ -31,9 +31,13 @@ security) see [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 ```
 net-desk/
 ├── backend/    Express API server (Node.js, MySQL)
-├── frontend/   Vue 3 SPA (Vite, Tailwind CSS)
-└── service/    Netdesk Agent — Windows service (C#, .NET Framework 4.5.2)
+└── frontend/   Vue 3 SPA (Vite, Tailwind CSS)
 ```
+
+The Windows agent (C#, .NET Framework 4.5.2) lives in a separate repo,
+[net-desk-agent](https://github.com/milosursulovic/net-desk-agent), and the
+Android app in [net-desk-android](https://github.com/milosursulovic/net-desk-android).
+Locally the three sit side by side: `net-desk/server`, `net-desk/service`, `net-desk/android`.
 
 ### Backend (`backend/`)
 
@@ -73,7 +77,7 @@ jsonwebtoken), zod validation, exceljs (XLSX export), helmet, express-rate-limit
 **Frontend:** Vue 3 (Composition API, `<script setup>`), Vite, Vue Router,
 Tailwind CSS 4.
 
-**Netdesk Agent (`service/`):** C#, .NET Framework 4.5.2 (Windows 7+
+**Netdesk Agent ([net-desk-agent](https://github.com/milosursulovic/net-desk-agent), separate repo):** C#, .NET Framework 4.5.2 (Windows 7+
 support), Windows Service, WMI/registry for inventory, Newtonsoft.Json.
 
 ## Features
@@ -96,7 +100,7 @@ support), Windows Service, WMI/registry for inventory, Newtonsoft.Json.
 
 ## Netdesk Agent (RMM)
 
-A Windows service (`service/`) installed on managed computers that
+A Windows service ([net-desk-agent](https://github.com/milosursulovic/net-desk-agent), separate repo) installed on managed computers that
 communicates with the backend over HTTPS, a separate stack/project from
 `backend/`/`frontend/`. Covers the full RMM flow:
 
@@ -127,7 +131,7 @@ communicates with the backend over HTTPS, a separate stack/project from
   it doesn't repeat the same alert on every cycle.
 
 Detailed architecture, installation and configuration:
-[`service/README.md`](service/README.md).
+[net-desk-agent README](https://github.com/milosursulovic/net-desk-agent#readme).
 Ideas for further development (live remote access, configurable alerting,
 monitoring history, RBAC, etc.): [`docs/agent-roadmap.md`](docs/agent-roadmap.md).
 
@@ -166,8 +170,8 @@ npm run dev
 | `DB_USER`, `DB_PASS`     | MySQL credentials                          |
 | `DB_NAME`                | database name                              |
 | `JWT_SECRET`             | secret key for signing JWT tokens          |
-| `AGENT_ENROLL_TOKEN`     | shared secret token for enrolling the Netdesk Agent (`service/`) |
-| `AGENT_SIGNING_CERT_PATH`, `AGENT_SIGNING_KEY_PATH` | optional - PEM certificate/key for signing agent release packages (see `service/README.md`) |
+| `AGENT_ENROLL_TOKEN`     | shared secret token for enrolling the Netdesk Agent (net-desk-agent repo) |
+| `AGENT_SIGNING_CERT_PATH`, `AGENT_SIGNING_KEY_PATH` | optional - PEM certificate/key for signing agent release packages (see the net-desk-agent README) |
 | `SSL_CERT`, `SSL_KEY`    | paths to the SSL certificate for HTTPS (mkcert; the default certificate - agents connect by IP without SNI and rely on it) |
 | `SSL_PUBLIC_HOSTNAME`, `SSL_PUBLIC_KEY`, `SSL_PUBLIC_CERT` | optional - hostname (e.g. `netdesk.zcbor.org.rs`) plus key/fullchain paths of a second certificate (e.g. Let's Encrypt), served only to clients that request that hostname via SNI. Set all three or none; a partial/broken setup logs a warning and the server keeps running with the default certificate. Restart the service after renewing it |
 | `CORS_ALLOWED_ORIGINS`   | allowed origins, comma-separated           |

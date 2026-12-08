@@ -44,7 +44,7 @@ odmah). Za pravu IT podršku uživo bi imalo smisla:
   klijent) umesto ručno pisanog viewer-a. **Nije testirano na pravoj
   mašini** — nema Windows GUI okruženja u sandbox-u da se preuzme/
   instalira/pokrene stvaran UltraVNC; ostaje na korisniku da instalira
-  UltraVNC (videti `service/README.md`) i potvrdi end-to-end uživo pre
+  UltraVNC (videti net-desk-agent README) i potvrdi end-to-end uživo pre
   šireg uključivanja flaga.
 - **Real-time kanal** za obične komande i dalje ne postoji — svaka komanda
   i dalje čeka sledeći 15s poll ciklus.

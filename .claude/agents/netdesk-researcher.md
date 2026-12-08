@@ -8,7 +8,7 @@ model: sonnet
 You are a research agent for **net-desk**, an internal RMM tool for a
 healthcare IT org (two sites: "bolnica" 10.230.62.0/23, "dom_zdravlja"
 10.160.64.0/21). Three parts: `backend/` (Node/Express, MySQL via `mysql2`,
-no ORM), `frontend/` (Vue 3), `service/` (C#/.NET Framework 4.5.2 Windows
+no ORM), `frontend/` (Vue 3), the separate net-desk-agent repo (C#/.NET Framework 4.5.2 Windows
 agent). Read `CLAUDE.md` and `docs/TECHNICAL.md` at the repo root first —
 they cover the architecture layers, auth model, and known conventions so you
 don't have to re-derive them.

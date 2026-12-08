@@ -30,7 +30,7 @@ Monitoring & Management) system. It consists of three independent parts:
    database. The only part that talks to the database directly.
 2. **Frontend** (`frontend/`) — Vue 3 SPA/PWA, consumes the backend REST API.
    The single admin console for the whole system.
-3. **Netdesk Agent** (`service/`) — C#/.NET Framework 4.5.2 Windows service,
+3. **Netdesk Agent** ([net-desk-agent](https://github.com/milosursulovic/net-desk-agent), separate repo) — C#/.NET Framework 4.5.2 Windows service,
    installed on every managed computer, talks to the backend over its own
    REST API (separate from the admin API).
 
@@ -329,11 +329,11 @@ C:\Program Files\NetdeskAgent\
   the agent itself doesn't do capture/injection, it's just a thin
   TCP↔WebSocket "byte forwarder" (`Vnc/VncBridge.cs`) between the local
   UltraVNC server (127.0.0.1, a separate Windows service, outside the
-  scope of this repo) and the backend relay. See `service/README.md`.
+  scope of this repo) and the backend relay. See the net-desk-agent README.
 
 More detailed architecture, build prerequisites, and all the "gotchas"
 learned during development (TLS 1.2 on Win7, JSON contract resolver traps,
-etc.) are in [`service/README.md`](../service/README.md).
+etc.) are in [net-desk-agent README](https://github.com/milosursulovic/net-desk-agent#readme).
 
 ## Configuration / feature flags
 
