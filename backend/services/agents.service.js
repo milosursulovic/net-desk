@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { generateApiKey, hashApiKey } from "../utils/apiKey.js";
 import { emptyToNull } from "../utils/strings.js";
-import { ipToNumeric } from "../utils/ip.js";
+import { ipToNumeric, pickFleetIp } from "../utils/ip.js";
 import { paginate } from "../utils/pagination.js";
 import {
   insertAgent,
@@ -545,7 +545,8 @@ async function resolveIpEntryId(agent, body) {
 // live while expanding to the second site - see DB_CONNECTION_LIMIT in
 // config/env.js). Promise.all reduces the total duration to roughly the duration of the
 // slowest individual step instead of their sum.
-export async function syncAgentInventory(agent, body) {
+export async function syncAgentInventory(agent, reportedBody, remoteIp) {
+  const body = { ...reportedBody, ip: pickFleetIp(reportedBody.ip, remoteIp) };
   const ipEntryId = await resolveIpEntryId(agent, body);
 
   const metadataPromise = patchMetadataForIpEntry(ipEntryId, body);

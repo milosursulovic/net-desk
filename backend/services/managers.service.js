@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { generateApiKey, hashApiKey } from "../utils/apiKey.js";
 import { emptyToNull } from "../utils/strings.js";
-import { ipToNumeric } from "../utils/ip.js";
+import { ipToNumeric, pickFleetIp } from "../utils/ip.js";
 import {
   insertManager,
   findManagerById,
@@ -40,7 +40,7 @@ async function resolveManagerIpEntryId(managerId, { ip, hostname }) {
   return ipEntryId;
 }
 
-export async function enrollManager(dto) {
+export async function enrollManager(dto, remoteIp) {
   const managerUid = crypto.randomUUID();
   const apiKey = generateApiKey();
   const apiKeyHash = hashApiKey(apiKey);
@@ -52,7 +52,10 @@ export async function enrollManager(dto) {
     managerVersion: emptyToNull(dto.managerVersion),
   });
 
-  const ipEntryId = await resolveManagerIpEntryId(id, { ip: dto.ip, hostname: dto.hostname });
+  const ipEntryId = await resolveManagerIpEntryId(id, {
+    ip: pickFleetIp(dto.ip, remoteIp),
+    hostname: dto.hostname,
+  });
 
   // Enroll is called again every time the Manager service loses its
   // credentials (reinstall/reprovisioning) - the new registration for the SAME

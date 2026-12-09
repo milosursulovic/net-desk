@@ -6,7 +6,7 @@ export async function enrollController(req, res) {
   const parsed = ManagerEnrollSchema.safeParse(req.body || {});
   if (!parsed.success) throw badRequest("Neispravan format podataka");
 
-  const result = await enrollManager(parsed.data);
+  const result = await enrollManager(parsed.data, req.ip);
   res.status(201).json(result);
 }
 

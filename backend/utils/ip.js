@@ -27,3 +27,39 @@ export function ipToNumeric(ip) {
 }
 
 export const isPrivateIPv4 = (ip) => PRIVATE_V4.test(ip);
+
+// The managed fleet's subnets: bolnica 10.230.62.0/23, dom_zdravlja 10.160.64.0/21.
+const FLEET_SUBNETS = [
+  ["10.230.62.0", 23],
+  ["10.160.64.0", 21],
+];
+
+/** req.ip on a dual-stack socket comes as "::ffff:a.b.c.d" - strip the prefix. */
+function normalizeRemoteIp(ip) {
+  if (typeof ip !== "string") return null;
+  const v4 = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+  return isValidIPv4(v4) ? v4 : null;
+}
+
+export function isFleetIPv4(ip) {
+  if (!isValidIPv4(ip)) return false;
+  const n = ipToNumeric(ip);
+  return FLEET_SUBNETS.some(([base, bits]) => {
+    const mask = (0xffffffff << (32 - bits)) >>> 0;
+    return ((n & mask) >>> 0) === ((ipToNumeric(base) & mask) >>> 0);
+  });
+}
+
+/**
+ * The agent/Manager reports "the first IPv4 of an active adapter", which on a
+ * machine with two NICs (e.g. a lab PC also on an instrument 192.168.1.x
+ * network) is often the non-fleet one - the server can't ping it and the
+ * computer shows as offline. The TCP source address the request actually
+ * came from is the fleet one in that case, so prefer it. The reported
+ * address is kept whenever it is already a fleet address (or when neither is).
+ */
+export function pickFleetIp(reportedIp, remoteIp) {
+  if (isFleetIPv4(reportedIp)) return reportedIp;
+  const remote = normalizeRemoteIp(remoteIp);
+  return isFleetIPv4(remote) ? remote : reportedIp;
+}

@@ -319,6 +319,34 @@ describe("agents.service (integration, real DB)", () => {
     expect(afterResync.site).toBe("bolnica");
   });
 
+  it("stores the fleet source address when the agent reports a non-fleet NIC address", async () => {
+    const hostname = testHostname();
+    const enrolled = await enrollAgent({ hostname });
+    const { findAgentByUid } = await import("../../repositories/agents.repo.js");
+    const found = await findAgentByUid(enrolled.agentId);
+    agentId = found.id;
+
+    const { findIpEntryIdByIp } = await import("../../repositories/ipEntries.repo.js");
+    let fleetIp;
+    for (let host = 249; host >= 1; host--) {
+      const candidate = `10.160.71.${host}`;
+      if (!(await findIpEntryIdByIp(candidate))) {
+        fleetIp = candidate;
+        break;
+      }
+    }
+    expect(fleetIp).toBeTruthy();
+
+    // Dual-NIC machine: the agent reports its instrument-network address, the
+    // request itself arrives from the fleet address.
+    const sync = await syncAgentInventory(found, { ip: "192.168.1.27", hostname }, `::ffff:${fleetIp}`);
+    ipEntryId = sync.ipEntryId;
+
+    const entry = await getIpEntryByIdService(ipEntryId);
+    expect(entry.ip).toBe(fleetIp);
+    expect(entry.site).toBe("dom_zdravlja");
+  });
+
   it("a minimal event-log-only sync does not wipe previously-synced metadata (merge, not overwrite)", async () => {
     const ip = testIp();
     const hostname = testHostname();

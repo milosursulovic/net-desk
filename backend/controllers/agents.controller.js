@@ -72,7 +72,7 @@ export async function inventoryController(req, res) {
   const parsed = InventorySyncSchema.safeParse(req.body || {});
   if (!parsed.success) throw badRequest("Neispravan format podataka");
 
-  const out = await syncAgentInventory(req.agent, parsed.data);
+  const out = await syncAgentInventory(req.agent, parsed.data, req.ip);
   res.json(out);
 }
 
