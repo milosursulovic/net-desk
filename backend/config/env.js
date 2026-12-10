@@ -18,6 +18,10 @@ export const SSL_CERT = requireEnv("SSL_CERT");
 export const SSL_PUBLIC_HOSTNAME = process.env.SSL_PUBLIC_HOSTNAME || "";
 export const SSL_PUBLIC_KEY = process.env.SSL_PUBLIC_KEY || "";
 export const SSL_PUBLIC_CERT = process.env.SSL_PUBLIC_CERT || "";
+// Optional - comma-separated hosts (e.g. the NAT public IP "77.46.143.105")
+// whose browser requests are redirected to https://SSL_PUBLIC_HOSTNAME:PORT.
+// Agent/Manager endpoints are never redirected (publicHostRedirect.middleware.js).
+export const SSL_PUBLIC_REDIRECT_FROM = process.env.SSL_PUBLIC_REDIRECT_FROM || "";
 
 export const DB_HOST = requireEnv("DB_HOST");
 export const DB_PORT = Number(process.env.DB_PORT ?? 3306);

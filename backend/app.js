@@ -3,7 +3,11 @@ import helmet from "helmet";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
-import { IS_PROD } from "./config/env.js";
+import { IS_PROD, PORT, SSL_PUBLIC_HOSTNAME, SSL_PUBLIC_REDIRECT_FROM } from "./config/env.js";
+import {
+  createPublicHostRedirect,
+  parseHostList,
+} from "./middlewares/publicHostRedirect.middleware.js";
 import { setupCors } from "./config/cors.js";
 import { setupLogger } from "./config/logger.js";
 import routes from "./routes/index.js";
@@ -22,6 +26,15 @@ export const createApp = () => {
   // is ever actually put behind a reverse proxy, every client will look
   // like one IP to the rate limiter - revisit together if that happens.
   app.set("trust proxy", false);
+
+  // First, before anything else answers: public-IP browser access -> public hostname.
+  app.use(
+    createPublicHostRedirect({
+      fromHosts: parseHostList(SSL_PUBLIC_REDIRECT_FROM),
+      publicHostname: SSL_PUBLIC_HOSTNAME,
+      port: PORT,
+    }),
+  );
 
   app.use(
     helmet({
